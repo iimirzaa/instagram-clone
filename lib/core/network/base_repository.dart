@@ -10,6 +10,7 @@ mixin BaseRepository {
     try {
       return Success<T>(await body());
     } catch (error, stackTrace) {
+      AppLogger.e("Guard error",error,stackTrace);
       return Err<T>(_toFailure(error, stackTrace));
     }
   }

@@ -101,6 +101,23 @@ abstract final class Validators {
         ? (message ?? messages.maxLength(length))
         : null;
   };
+  static Validator username({
+  int min = 3,
+  int max = 30,
+  String? message,
+}) => (value) {
+  final text = value?.trim() ?? '';
+
+  if (text.isEmpty) return messages.required;
+
+  if (text.length < min || text.length > max) {
+    return message ?? 'Username must be 3-30 characters.';
+  }
+
+  return RegExp(r'^[a-zA-Z0-9._]+$').hasMatch(text)
+      ? null
+      : (message ?? 'Username can only contain letters, numbers, periods and underscores.');
+};
 
   static Validator email({String? message}) => (value) {
     final text = value?.trim() ?? '';

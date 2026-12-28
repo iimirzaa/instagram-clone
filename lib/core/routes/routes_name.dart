@@ -4,4 +4,6 @@ abstract final class RoutesName {
   static const splash = '/';
   static const home = '/home';
   static const widgetShowcase = '/widget-showcase';
+  static const login='/login';
+  static const signup='/signup';
 }

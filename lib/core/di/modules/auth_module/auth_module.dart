@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:template/core/config/app_config.dart';
 import 'package:template/core/di/modules/core_module/core_module.dart';
 import 'package:template/core/di/service_locator.dart';
@@ -7,16 +9,23 @@ import 'package:template/core/network/request_cancel_manager.dart';
 import 'package:template/core/network/session_refresher.dart';
 import 'package:template/features/auth/session/data/auth_event_bus.dart';
 import 'package:template/features/auth/session/data/local/secure_token_store.dart';
+import 'package:template/features/auth/session/data/remote/auth_remote.dart';
+import 'package:template/features/auth/session/data/repositories/auth_repository_impl.dart';
 import 'package:template/features/auth/session/data/repositories/session_repository_impl.dart';
+import 'package:template/features/auth/session/domain/repositories/auth_repository.dart';
 import 'package:template/features/auth/session/domain/repositories/session_repository.dart';
 import 'package:template/features/auth/session/domain/repositories/token_store.dart';
 import 'package:template/features/auth/session/domain/usecases/restore_session_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/save_session_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/sign_out_usecase.dart';
+import 'package:template/features/auth/session/domain/usecases/signup_usecase.dart';
+import 'package:template/features/auth/session/presentation/bloc/auth_bloc.dart';
 
 void registerAuthModule() {
   sl.registerLazySingleton<AuthEventBus>(() => AuthEventBus());
   sl.registerLazySingleton<TokenStore>(() => SecureTokenStore());
+  sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
+  sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
   sl.registerLazySingleton<SessionRepository>(
     () => SessionRepositoryImpl(
       createDio(baseUrl: AppConfig.baseUrl, enableRetry: false),
@@ -33,6 +42,19 @@ void registerAuthModule() {
 
   sl.registerLazySingleton<SessionRefresher>(
     () => SessionRefresher(sl(), sl(), sl<AuthEventBus>()),
+  );
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+   ()=>AuthRemoteDataSource(sl(),sl())
+  );
+  sl.registerLazySingleton<AuthRepository>(
+    ()=>AuthRepositoryImpl(sl())
+    );
+  sl.registerLazySingleton<SignUpUseCase>(
+    ()=>SignUpUseCase(sl<AuthRepository>()),
+  );
+  sl.registerLazySingleton<AuthBloc>(
+    ()=>AuthBloc(signUpUseCase: sl<SignUpUseCase>()),
+    dispose: (bloc)=>bloc.close()
   );
 
   authInterceptorFactory = (dio) =>

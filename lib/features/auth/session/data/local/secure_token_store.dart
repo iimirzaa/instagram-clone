@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:template/core/utils/app_logger.dart';
 
 import 'package:template/core/utils/json.dart';
 import 'package:template/features/auth/session/data/models/auth_session_model.dart';
@@ -24,18 +25,24 @@ class SecureTokenStore implements TokenStore {
   @override
   Future<AuthSessionEntity?> restore() async {
     // A corrupt keystore entry must sign the user out, not crash the launch.
+
     try {
+       
       final raw = await _storage.read(key: _key);
+ 
       if (raw == null || raw.trim().isEmpty) return null;
 
       final session = AuthSessionModel.fromJson(Json.map(jsonDecode(raw)))
           .toEntity();
       if (!session.isUsable) {
+   
         await clear();
         return null;
       }
+  
       return _current = session;
     } catch (_) {
+       
       await clear();
       return null;
     }

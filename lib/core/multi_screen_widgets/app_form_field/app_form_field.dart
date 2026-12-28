@@ -79,6 +79,9 @@ class _AppFormFieldState extends State<AppFormField> {
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onSubmitted,
       onTap: widget.onTap,
+      onTapOutside: (event)=>{
+        FocusManager.instance.primaryFocus!.unfocus()
+      },
       decoration: InputDecoration(
         labelText: widget.label,
         hintText: widget.hint,

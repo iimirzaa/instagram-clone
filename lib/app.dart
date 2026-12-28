@@ -9,6 +9,7 @@ import 'package:template/core/routes/app_navigator.dart';
 import 'package:template/core/routes/app_routes.dart';
 import 'package:template/core/routes/routes_name.dart';
 import 'package:template/core/theme/app_theme.dart';
+import 'package:template/features/auth/session/presentation/bloc/auth_bloc.dart';
 import 'package:template/features/auth/session/presentation/session_expiry_listener.dart';
 import 'package:template/features/posts/presentation/bloc/posts_bloc.dart';
 import 'package:template/features/splash/presentation/bloc/splash_bloc.dart';
@@ -28,6 +29,7 @@ class App extends StatelessWidget {
         providers: [
           BlocProvider<SplashBloc>.value(value: sl<SplashBloc>()),
           BlocProvider<PostsBloc>.value(value: sl<PostsBloc>()),
+          BlocProvider<AuthBloc>.value(value: sl<AuthBloc>(),)
         ],
         child: SessionExpiryListener(
           child: ValueListenableBuilder<ThemeMode>(

@@ -1,9 +1,12 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'package:template/core/error/error_messages.dart';
 import 'package:template/core/error/failure.dart';
+import 'package:template/core/error/firebase_error_mapper.dart';
 
 /// The one place an exception becomes a [Failure]. Works because Dio's
 /// `validateStatus` stays at its default, so every non-2xx arrives here.
@@ -15,6 +18,10 @@ abstract final class ErrorMapper {
   static Failure from(Object error, [StackTrace? stackTrace]) {
     if (error is Failure) return error;
     if (error is DioException) return _fromDio(error, stackTrace);
+    if (error is FirebaseException) return mapFirebaseError(error, stackTrace);
+    if (error is FirebaseAuthException) {
+      return mapFirebaseAuthError(error, stackTrace);
+    }
     if (error is SocketException) {
       return NetworkFailure(cause: error, stackTrace: stackTrace);
     }

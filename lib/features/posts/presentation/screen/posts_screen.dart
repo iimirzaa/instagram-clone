@@ -35,6 +35,7 @@ class _PostsScreenState extends State<PostsScreen> {
           icon: const Icon(Icons.widgets_outlined),
           onPressed: () =>
               Navigator.pushNamed(context, RoutesName.widgetShowcase),
+                //  AppNavigator.push( RoutesName.widgetShowcase),
         ),
       ],
       body: BlocListener<PostsBloc, PostsState>(

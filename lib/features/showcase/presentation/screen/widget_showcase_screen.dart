@@ -8,6 +8,8 @@ import 'package:template/core/multi_screen_widgets/app_loader/app_loader.dart';
 import 'package:template/core/multi_screen_widgets/app_primary_button/app_primary_button.dart';
 import 'package:template/core/multi_screen_widgets/app_scaffold/app_scaffold.dart';
 import 'package:template/core/multi_screen_widgets/app_snack_bar/app_snack_bar.dart';
+import 'package:template/core/permission_manager/app_permission.dart';
+import 'package:template/core/permission_manager/permission_manager.dart';
 import 'package:template/core/theme/app_theme.dart';
 import 'package:template/core/theme/theme_x.dart';
 
@@ -48,9 +50,11 @@ class WidgetShowcaseScreen extends StatelessWidget {
               children: [
                 const AppPrimaryButton(label: 'Primary', onPressed: _noop),
                 SizedBox(height: dimens.sm),
-                const AppPrimaryButton(
+                 AppPrimaryButton(
                   label: 'Secondary',
-                  onPressed: _noop,
+                  onPressed: ()=>{
+                    PermissionManager.ensure(context, AppPermission.location)
+                  },
                   variant: AppButtonVariant.secondary,
                 ),
                 SizedBox(height: dimens.sm),
@@ -106,7 +110,9 @@ class WidgetShowcaseScreen extends StatelessWidget {
     );
   }
 
-  static void _noop() {}
+  static void _noop() {
+    
+  }
 }
 
 class _Section extends StatelessWidget {
