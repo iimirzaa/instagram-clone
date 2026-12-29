@@ -95,8 +95,8 @@ class _LoginPageState extends State<LoginPage> {
                 label: "Login",
                 isLoading: state.status == AuthStatus.loading,
                 onPressed: () {
-                   if(state.status==AuthStatus.loading) return;
-                   context.read<AuthBloc>().add(LoginSubmitted());
+               
+                  context.read<AuthBloc>().add(LoginSubmitted());
                 },
               ),
               SizedBox(height: AppDimens.design.md),
@@ -122,6 +122,21 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                   ),
                 ),
+              ),
+              SizedBox(height: AppDimens.design.lg),
+
+              Center(child: Text("OR", style: context.text.bodySmall)),
+
+              SizedBox(height: AppDimens.design.md),
+
+              AppPrimaryButton(
+                label: "Continue with Google",
+                variant: AppButtonVariant.secondary,
+                icon: Icons.g_mobiledata_rounded,
+                isLoading: state.status==AuthStatus.loading,
+                onPressed: () {
+                  context.read<AuthBloc>().add(GoogleSignInRequested());
+                },
               ),
             ],
           ),

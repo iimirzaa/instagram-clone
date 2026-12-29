@@ -102,4 +102,33 @@ class AuthRemoteDataSource {
 
     return currentUser;
   }
+    Future<User> signInGoogle() async {
+    final googleUser = await GoogleSignIn.instance.authenticate();
+    final googleAuth = googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(idToken: googleAuth.idToken);
+    final result = await _auth.signInWithCredential(credential);
+    final user = result.user!;
+
+    final userDoc = _firestore.collection('users').doc(user.uid);
+    final existing = await userDoc.get();
+    if (!existing.exists) {
+      final suggested = (user.displayName ?? 'user').toLowerCase()
+          .replaceAll(RegExp(r'[^a-z0-9._]'), '');
+      final username = '${suggested.isEmpty ? 'user' : suggested}_${user.uid.substring(0, 8)}';
+      await _firestore.runTransaction((transaction) async {
+        final usernameRef = _firestore.collection('usernames').doc(username);
+        transaction.set(usernameRef, {'uid': user.uid});
+        transaction.set(userDoc, {
+          'uid': user.uid, 'username': username, 'usernameLower': username,
+          'email': user.email, 'phoneNumber': user.phoneNumber,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      });
+    }
+    return user;
+  }
+  Future<void> signOut()async{
+    return await _auth.signOut();
+  }
 }
+

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:template/core/error/result.dart';
 import 'package:template/core/network/base_repository.dart';
 import 'package:template/features/auth/session/data/models/user_model.dart';
@@ -35,4 +36,14 @@ class AuthRepositoryImpl with BaseRepository implements AuthRepository {
     final user = await _remote.signIn(email, password);
     return _map(user);
   });
+   @override
+  Future <Result<UserEntity>> signInWithGoogle()  => guard (()async{
+    return _map(await _remote.signInGoogle());
+
+  });
+   Future<void> signOut()=>guard(()async{
+    await _remote.signOut();
+    await GoogleSignIn.instance.signOut();
+  }
+   );
 }

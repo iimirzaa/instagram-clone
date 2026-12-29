@@ -38,6 +38,7 @@ final class SignupConfirmPasswordChanged extends AuthEvent {
 
   SignupConfirmPasswordChanged(this.confirmPassword);
 }
+final class GoogleSignInRequested extends AuthEvent{}
 final class AuthResetRequested extends AuthEvent {}
 final class SignupSubmitted extends AuthEvent {}
 final class LoginSubmitted extends AuthEvent{}

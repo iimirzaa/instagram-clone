@@ -5,6 +5,7 @@ import 'package:template/app.dart';
 import 'package:template/core/config/app_config.dart';
 import 'package:template/core/di/service_locator.dart';
 import 'package:template/core/firebase/firebase_intializer.dart';
+import 'package:template/core/firebase/google_service.dart';
 import 'package:template/core/theme/app_theme.dart';
 import 'package:template/core/utils/app_logger.dart';
 
@@ -25,6 +26,7 @@ Future<void> main() async {
   }
    try {
     await FirebaseConfig.initializeApp();
+    await GoogleSignInService.initialize();
   } on FirebaseInitializationException catch (error) {
     AppLogger.e('Configuration invalid', error);
     runApp(_ConfigErrorApp(message: error.toString()));

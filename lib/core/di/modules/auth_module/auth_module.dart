@@ -5,7 +5,6 @@ import 'package:template/core/di/modules/core_module/core_module.dart';
 import 'package:template/core/di/service_locator.dart';
 import 'package:template/core/network/dio_factory.dart';
 import 'package:template/core/network/interceptors/auth_interceptor.dart';
-import 'package:template/core/network/request_cancel_manager.dart';
 import 'package:template/core/network/session_refresher.dart';
 import 'package:template/features/auth/session/data/auth_event_bus.dart';
 import 'package:template/features/auth/session/data/local/secure_token_store.dart';
@@ -16,6 +15,7 @@ import 'package:template/features/auth/session/data/repositories/session_reposit
 import 'package:template/features/auth/session/domain/repositories/auth_repository.dart';
 import 'package:template/features/auth/session/domain/repositories/session_repository.dart';
 import 'package:template/features/auth/session/domain/repositories/token_store.dart';
+import 'package:template/features/auth/session/domain/usecases/google_signin_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
 import 'package:template/features/auth/session/domain/usecases/restore_firebase_session.dart';
 import 'package:template/features/auth/session/domain/usecases/restore_session_usecase.dart';
@@ -49,7 +49,7 @@ void registerAuthModule() {
   );
   sl.registerLazySingleton<SaveSessionUseCase>(() => SaveSessionUseCase(sl()));
   sl.registerLazySingleton<SignOutUseCase>(
-    () => SignOutUseCase(sl(), sl<RequestCancellationManager>()),
+    () => SignOutUseCase(sl()),
   );
 
   sl.registerLazySingleton<SessionRefresher>(
@@ -64,11 +64,15 @@ void registerAuthModule() {
   sl.registerLazySingleton<SignUpUseCase>(
     ()=>SignUpUseCase(sl<AuthRepository>()),
   );
+  sl.registerLazySingleton<SignInWithGoogle>(
+    ()=>SignInWithGoogle(sl())
+  );
   sl.registerLazySingleton<LoginUseCase>(
    ()=>LoginUseCase(sl())
   );
+
   sl.registerLazySingleton<AuthBloc>(
-    ()=>AuthBloc(signUpUseCase: sl<SignUpUseCase>(),loginUseCase: sl<LoginUseCase>()),
+    ()=>AuthBloc(signUpUseCase: sl<SignUpUseCase>(),loginUseCase: sl<LoginUseCase>(),googleSignIn: sl<SignInWithGoogle>()),
     dispose: (bloc)=>bloc.close()
   );
 

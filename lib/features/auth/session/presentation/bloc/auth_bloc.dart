@@ -1,12 +1,10 @@
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:template/core/utils/validators.dart';
+import 'package:template/features/auth/session/domain/usecases/google_signin_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
 
-
 import 'package:template/features/auth/session/domain/usecases/signup_usecase.dart';
-
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -14,20 +12,23 @@ part 'auth_state.dart';
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignUpUseCase signUpUseCase;
   final LoginUseCase loginUseCase;
+  final SignInWithGoogle googleSignIn;
 
   AuthBloc({
     required this.signUpUseCase,
     required this.loginUseCase,
-  }) : super( AuthState()) {
+    required this.googleSignIn,
+  }) : super(AuthState()) {
     on<SignupUsernameChanged>(_onUsernameChanged);
     on<EmailChanged>(_onEmailChanged);
-     on<LoginEmailChanged>(_onLoginEmailChanged);
+    on<LoginEmailChanged>(_onLoginEmailChanged);
     on<SignupPasswordChanged>(_onPasswordChanged);
     on<SignupConfirmPasswordChanged>(_onConfirmPasswordChanged);
     on<SignupSubmitted>(_onSignupSubmitted);
     on<LoginPasswordChanged>(_onLoginPasswordChanged);
     on<AuthResetRequested>(_onReset);
     on<LoginSubmitted>(_onLoginSubmitted);
+    on<GoogleSignInRequested>(_onGoogleSignIn);
   }
 
   // Username changed
@@ -37,42 +38,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) {
     final error = Validators.username()(event.username);
 
-    emit(
-      state.copyWith(
-        username: event.username,
-        usernameError: error,
-      ),
-    );
+    emit(state.copyWith(username: event.username, usernameError: error));
   }
 
   // Email changed
-  void _onEmailChanged(
-    EmailChanged event,
-    Emitter<AuthState> emit,
-  ) {
+  void _onEmailChanged(EmailChanged event, Emitter<AuthState> emit) {
     final error = Validators.email()(event.email);
 
-    emit(
-      state.copyWith(
-        email: event.email,
-        emailError: error,
-      ),
-    );
+    emit(state.copyWith(email: event.email, emailError: error));
   }
-   void _onLoginEmailChanged(
-    LoginEmailChanged event,
-    Emitter<AuthState> emit,
-  ) {
+
+  void _onLoginEmailChanged(LoginEmailChanged event, Emitter<AuthState> emit) {
     final error = Validators.email()(event.email);
 
-    emit(
-      state.copyWith(
-        email: event.email,
-        emailError: error,
-      ),
-    );
+    emit(state.copyWith(email: event.email, emailError: error));
   }
-
 
   // Password changed
   void _onPasswordChanged(
@@ -85,10 +65,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     final confirmError = state.confirmPassword.isEmpty
         ? null
-        : _validateConfirmPassword(
-            event.password,
-            state.confirmPassword,
-          );
+        : _validateConfirmPassword(event.password, state.confirmPassword);
 
     emit(
       state.copyWith(
@@ -98,16 +75,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
   }
+
   void _onLoginPasswordChanged(
     LoginPasswordChanged event,
-    Emitter<AuthState>  emit,
-  ){
-    final error=Validators.password(policy:PasswordPolicy.signIn)(event.password);
-    emit(state.copyWith(
-      password: event.password,
-      passwordError: error
-    ));
-
+    Emitter<AuthState> emit,
+  ) {
+    final error = Validators.password(policy: PasswordPolicy.signIn)(
+      event.password,
+    );
+    emit(state.copyWith(password: event.password, passwordError: error));
   }
 
   // Confirm password changed
@@ -129,10 +105,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   // Compare passwords directly
-  String? _validateConfirmPassword(
-    String password,
-    String confirmPassword,
-  ) {
+  String? _validateConfirmPassword(String password, String confirmPassword) {
     if (confirmPassword.isEmpty) {
       return 'Please confirm your password';
     }
@@ -143,135 +116,142 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     return null;
   }
+
   // Auth Resest Requested
-  void _onReset(AuthResetRequested event,
-  Emitter<AuthState> emit){
+  void _onReset(AuthResetRequested event, Emitter<AuthState> emit) {
     emit(const AuthState());
   }
 
   // Signup button pressed
-Future<void> _onSignupSubmitted(
-  SignupSubmitted event,
-  Emitter<AuthState> emit,
-) async {
-  final usernameError = Validators.username()(state.username);
-  final emailError = Validators.email()(state.email);
-  final passwordError =
-      Validators.password(policy: PasswordPolicy.signUp)(state.password);
+  Future<void> _onSignupSubmitted(
+    SignupSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    final usernameError = Validators.username()(state.username);
+    final emailError = Validators.email()(state.email);
+    final passwordError = Validators.password(policy: PasswordPolicy.signUp)(
+      state.password,
+    );
 
-  final confirmPasswordError = _validateConfirmPassword(
-    state.password,
-    state.confirmPassword,
-  );
+    final confirmPasswordError = _validateConfirmPassword(
+      state.password,
+      state.confirmPassword,
+    );
 
-  emit(
-    state.copyWith(
-      usernameError: usernameError,
-      emailError: emailError,
-      passwordError: passwordError,
-      confirmPasswordError: confirmPasswordError,
-    ),
-  );
+    emit(
+      state.copyWith(
+        usernameError: usernameError,
+        emailError: emailError,
+        passwordError: passwordError,
+        confirmPasswordError: confirmPasswordError,
+      ),
+    );
 
-  if (usernameError != null ||
-      emailError != null ||
-      passwordError != null ||
-      confirmPasswordError != null) {
-    return;
+    if (usernameError != null ||
+        emailError != null ||
+        passwordError != null ||
+        confirmPasswordError != null) {
+      return;
+    }
+
+    emit(state.copyWith(status: AuthStatus.loading, message: null));
+
+    final result = await signUpUseCase(
+      username: state.username.trim(),
+      email: state.email.trim(),
+      password: state.password,
+    );
+
+    result.fold(
+      // SUCCESS
+      (data) {
+        emit(
+          state.copyWith(
+            status: AuthStatus.success,
+            message: 'Signup successful! Please verify your email.',
+          ),
+        );
+      },
+
+      // FAILURE
+      (failure) {
+        emit(
+          state.copyWith(status: AuthStatus.failure, message: failure.message),
+        );
+      },
+    );
   }
 
-  emit(
-    state.copyWith(
-      status: AuthStatus.loading,
-      message: null,
-    ),
-  );
+  Future<void> _onLoginSubmitted(
+    LoginSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    // Validate email
+    final emailError = Validators.email()(state.email);
 
-  final result = await signUpUseCase(
-    username: state.username.trim(),
-    email: state.email.trim(),
-    password: state.password,
-  );
+    // Validate password using sign-in policy
+    final passwordError = Validators.password(policy: PasswordPolicy.signIn)(
+      state.password,
+    );
 
-  result.fold(
-    // SUCCESS
-    (data) {
-      emit(
-        state.copyWith(
-          status: AuthStatus.success,
-          message: 'Signup successful! Please verify your email.',
-        ),
-      );
-    },
+    // Update validation errors
+    emit(state.copyWith(emailError: emailError, passwordError: passwordError));
 
-    // FAILURE
-    (failure) {
-      emit(
-        state.copyWith(
-          status: AuthStatus.failure,
-          message: failure.message,
-        ),
-      );
-    },
-  );
-}
-Future<void> _onLoginSubmitted(
-  LoginSubmitted event,
-  Emitter<AuthState> emit,
-) async {
-  // Validate email
-  final emailError = Validators.email()(state.email);
+    // Stop if validation fails
+    if (emailError != null || passwordError != null) {
+      return;
+    }
 
-  // Validate password using sign-in policy
-  final passwordError =
-      Validators.password(policy: PasswordPolicy.signIn)(state.password);
+    // Show loading
+    emit(state.copyWith(status: AuthStatus.loading, message: null));
 
-  // Update validation errors
-  emit(
-    state.copyWith(
-      emailError: emailError,
-      passwordError: passwordError,
-    ),
-  );
+    // Call login use case
+    final result = await loginUseCase(
+      email: state.email.trim(),
+      password: state.password,
+    );
 
-  // Stop if validation fails
-  if (emailError != null || passwordError != null) {
-    return;
+    // Handle result
+    result.fold(
+      (user) {
+        emit(
+          state.copyWith(
+            status: AuthStatus.success,
+            message: 'Login successful!',
+          ),
+        );
+      },
+      (failure) {
+        emit(
+          state.copyWith(status: AuthStatus.failure, message: failure.message),
+        );
+      },
+    );
   }
 
-  // Show loading
-  emit(
-    state.copyWith(
-      status: AuthStatus.loading,
-      message: null,
-    ),
-  );
+  Future<void> _onGoogleSignIn(
+    GoogleSignInRequested event,
+    Emitter<AuthState> emit,
+  ) async{
+    emit(state.copyWith(status: AuthStatus.loading, message: null));
+    final result = await googleSignIn();
 
-  // Call login use case
-  final result = await loginUseCase(
-    email: state.email.trim(),
-    password: state.password,
-  );
+    // Handle result
+    result.fold(
+      (user) {
+        emit(
+          state.copyWith(
+            status: AuthStatus.success,
+            message: 'Login successful!',
+          ),
+        );
+      },
+      (failure) {
+        emit(
+          state.copyWith(status: AuthStatus.failure, message: failure.message),
+        );
+      },
+    );
 
-  // Handle result
-  result.fold(
-    (user) {
-      emit(
-        state.copyWith(
-          status: AuthStatus.success,
-          message: 'Login successful!',
-        ),
-      );
-    },
-    (failure) {
-      emit(
-        state.copyWith(
-          status: AuthStatus.failure,
-          message: failure.message,
-        ),
-      );
-    },
-  );
+  }
 }
-}
-

@@ -14,7 +14,7 @@ class MissingConfigException implements Exception {
 abstract final class AppConfig {
   const AppConfig._();
 
-  static const requiredKeys = <String>['APP_NAME', 'BASE_URL'];
+  static const requiredKeys = <String>['APP_NAME', 'BASE_URL','SERVER_CLIENT_ID'];
 
   static Future<void> load() async {
     await dotenv.load(fileName: '.env');
@@ -27,6 +27,7 @@ abstract final class AppConfig {
   static String get appName => _require('APP_NAME');
 
   static String get baseUrl => _require('BASE_URL');
+   static String get clientId => _require('SERVER_CLIENT_ID');
 
   static bool get verboseLogging => _flag('VERBOSE_LOGGING');
 

@@ -87,7 +87,7 @@ class _ButtonContent extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: dimens.iconSm),
+        Icon(icon, size: dimens.iconLg),
         SizedBox(width: dimens.sm),
         Text(label),
       ],
