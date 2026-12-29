@@ -8,61 +8,98 @@ class AuthRemoteDataSource {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
   AuthRemoteDataSource(this._firestore, this._auth);
-Future<void> createAccount({
-  required String username,
-  required String email,
-  required String password,
- 
-}) async {
-  final usernameKey = username.trim().toLowerCase();
-  final usernameRef = _firestore.collection('usernames').doc(usernameKey);
-  User? user;
-  var reserved = false;
+  Future<void> createAccount({
+    required String username,
+    required String email,
+    required String password,
+  }) async {
+    final usernameKey = username.trim().toLowerCase();
+    final usernameRef = _firestore.collection('usernames').doc(usernameKey);
+    User? user;
+    var reserved = false;
 
-  try {
-    final result = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(), password: password);
-    final created = result.user!;
-    user = created;
-    await created.updateDisplayName(username.trim());
+    try {
+      final result = await _auth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      final created = result.user!;
+      user = created;
+      await created.updateDisplayName(username.trim());
 
-    reserved = await _firestore.runTransaction<bool>((tx) async {
-      if ((await tx.get(usernameRef)).exists) return false;
-      tx.set(usernameRef, {'uid': created.uid});
-      return true;
-    });
-    if (!reserved) {
-      const message = 'This username is already taken.';
-      AppLogger.d("This username is taken");
-      throw const ValidationFailure(
-          message: message, fieldErrors: {'username': [message]});
-    }
-
-    await _firestore.collection('users').doc(created.uid).set({
-      'uid': created.uid,
-      'username': username.trim(),
-      'usernameLower': usernameKey,
-      'email': email.trim().toLowerCase(),
- 
-      'createdAt': FieldValue.serverTimestamp(),
-    });
-    await created.sendEmailVerification();
-  } catch (_) {
-    if (user != null) {
-      try {
-        if (reserved) {
-          await _firestore.collection('users').doc(user.uid).delete();
-          await usernameRef.delete();
-        }
-      } catch (_) {}
-      try {
-        await user.delete();
-      } catch (_) {
-        await _auth.signOut();
+      reserved = await _firestore.runTransaction<bool>((tx) async {
+        if ((await tx.get(usernameRef)).exists) return false;
+        tx.set(usernameRef, {'uid': created.uid});
+        return true;
+      });
+      if (!reserved) {
+        const message = 'This username is already taken.';
+        AppLogger.d("This username is taken");
+        throw const ValidationFailure(
+          message: message,
+          fieldErrors: {
+            'username': [message],
+          },
+        );
       }
+
+      await _firestore.collection('users').doc(created.uid).set({
+        'uid': created.uid,
+        'username': username.trim(),
+        'usernameLower': usernameKey,
+        'email': email.trim().toLowerCase(),
+
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      await created.sendEmailVerification();
+    } catch (_) {
+      if (user != null) {
+        try {
+          if (reserved) {
+            await _firestore.collection('users').doc(user.uid).delete();
+            await usernameRef.delete();
+          }
+        } catch (_) {}
+        try {
+          await user.delete();
+        } catch (_) {
+          await _auth.signOut();
+        }
+      }
+      rethrow;
     }
-    rethrow;
+    await _auth.signOut();
   }
-  await _auth.signOut();
-}
+
+  Future<User> signIn(String email, String password) async {
+    final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+
+    final user = credential.user;
+
+    if (user == null) {
+      throw Exception('User not found after sign in.');
+    }
+
+    await user.reload();
+
+    final currentUser = FirebaseAuth.instance.currentUser;
+
+    if (currentUser == null) {
+      throw Exception('User session not found.');
+    }
+
+    if (!currentUser.emailVerified) {
+      await FirebaseAuth.instance.signOut();
+
+      throw FirebaseAuthException(
+        code: 'email-not-verified',
+        message: 'Please verify your email before signing in.',
+      );
+    }
+
+    return currentUser;
+  }
 }

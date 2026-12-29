@@ -7,4 +7,5 @@ class RestoreSessionUseCase {
   const RestoreSessionUseCase(this._tokenStore);
 
   Future<AuthSessionEntity?> call() => _tokenStore.restore();
+  
 }

@@ -23,7 +23,7 @@ class SingupPage extends StatelessWidget {
       listener: (context, state) {
         if (state.status == AuthStatus.success) {
           showAppSnackBar(context, message:state.message??"" ,type: AppSnackBarType.success);
-
+          context.read<AuthBloc>().add(AuthResetRequested());
           AppNavigator.replace(RoutesName.login);
         }
 
@@ -68,7 +68,7 @@ class SingupPage extends StatelessWidget {
                   errorText: state.emailError,
                   onChanged: (value) {
                     context.read<AuthBloc>().add(
-                      SignupEmailChanged(value),
+                      EmailChanged(value),
                     );
                   },
                 ),
@@ -128,6 +128,7 @@ class SingupPage extends StatelessWidget {
                 Center(
                   child: GestureDetector(
                     onTap: () {
+                      context.read<AuthBloc>().add(AuthResetRequested());
                       AppNavigator.replace(RoutesName.login);
                     },
                     child: RichText(

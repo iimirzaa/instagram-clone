@@ -1,3 +1,5 @@
+import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../domain/entities/user_entity.dart';
 
 class UserModel extends UserEntity {
@@ -21,5 +23,10 @@ class UserModel extends UserEntity {
         username: map['username'] as String,
         email: map['email'] as String,
        
+      );
+  factory UserModel.fromFirebaseUser(User user) => UserModel(
+        id: user.uid,
+        username: user.displayName ?? '',
+        email: user.email ?? '',
       );
 }

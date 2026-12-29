@@ -2,6 +2,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:template/core/utils/validators.dart';
+import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
 
 
 import 'package:template/features/auth/session/domain/usecases/signup_usecase.dart';
@@ -12,15 +13,21 @@ part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignUpUseCase signUpUseCase;
+  final LoginUseCase loginUseCase;
 
   AuthBloc({
     required this.signUpUseCase,
+    required this.loginUseCase,
   }) : super( AuthState()) {
     on<SignupUsernameChanged>(_onUsernameChanged);
-    on<SignupEmailChanged>(_onEmailChanged);
+    on<EmailChanged>(_onEmailChanged);
+     on<LoginEmailChanged>(_onLoginEmailChanged);
     on<SignupPasswordChanged>(_onPasswordChanged);
     on<SignupConfirmPasswordChanged>(_onConfirmPasswordChanged);
     on<SignupSubmitted>(_onSignupSubmitted);
+    on<LoginPasswordChanged>(_onLoginPasswordChanged);
+    on<AuthResetRequested>(_onReset);
+    on<LoginSubmitted>(_onLoginSubmitted);
   }
 
   // Username changed
@@ -40,7 +47,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   // Email changed
   void _onEmailChanged(
-    SignupEmailChanged event,
+    EmailChanged event,
     Emitter<AuthState> emit,
   ) {
     final error = Validators.email()(event.email);
@@ -52,6 +59,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       ),
     );
   }
+   void _onLoginEmailChanged(
+    LoginEmailChanged event,
+    Emitter<AuthState> emit,
+  ) {
+    final error = Validators.email()(event.email);
+
+    emit(
+      state.copyWith(
+        email: event.email,
+        emailError: error,
+      ),
+    );
+  }
+
 
   // Password changed
   void _onPasswordChanged(
@@ -76,6 +97,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         confirmPasswordError: confirmError,
       ),
     );
+  }
+  void _onLoginPasswordChanged(
+    LoginPasswordChanged event,
+    Emitter<AuthState>  emit,
+  ){
+    final error=Validators.password(policy:PasswordPolicy.signIn)(event.password);
+    emit(state.copyWith(
+      password: event.password,
+      passwordError: error
+    ));
+
   }
 
   // Confirm password changed
@@ -110,6 +142,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     return null;
+  }
+  // Auth Resest Requested
+  void _onReset(AuthResetRequested event,
+  Emitter<AuthState> emit){
+    emit(const AuthState());
   }
 
   // Signup button pressed
@@ -178,6 +215,63 @@ Future<void> _onSignupSubmitted(
     },
   );
 }
-    
+Future<void> _onLoginSubmitted(
+  LoginSubmitted event,
+  Emitter<AuthState> emit,
+) async {
+  // Validate email
+  final emailError = Validators.email()(state.email);
+
+  // Validate password using sign-in policy
+  final passwordError =
+      Validators.password(policy: PasswordPolicy.signIn)(state.password);
+
+  // Update validation errors
+  emit(
+    state.copyWith(
+      emailError: emailError,
+      passwordError: passwordError,
+    ),
+  );
+
+  // Stop if validation fails
+  if (emailError != null || passwordError != null) {
+    return;
   }
+
+  // Show loading
+  emit(
+    state.copyWith(
+      status: AuthStatus.loading,
+      message: null,
+    ),
+  );
+
+  // Call login use case
+  final result = await loginUseCase(
+    email: state.email.trim(),
+    password: state.password,
+  );
+
+  // Handle result
+  result.fold(
+    (user) {
+      emit(
+        state.copyWith(
+          status: AuthStatus.success,
+          message: 'Login successful!',
+        ),
+      );
+    },
+    (failure) {
+      emit(
+        state.copyWith(
+          status: AuthStatus.failure,
+          message: failure.message,
+        ),
+      );
+    },
+  );
+}
+}
 

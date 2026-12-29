@@ -6,15 +6,19 @@ import 'package:template/core/network/base_repository.dart';
 import 'package:template/core/network/request_options_keys.dart';
 import 'package:template/core/utils/json.dart';
 import 'package:template/features/auth/session/data/models/auth_session_model.dart';
+import 'package:template/features/auth/session/data/models/user_model.dart';
+import 'package:template/features/auth/session/data/remote/firebase_data_source.dart';
 import 'package:template/features/auth/session/domain/entities/auth_session_entity.dart';
+import 'package:template/features/auth/session/domain/entities/user_entity.dart';
 import 'package:template/features/auth/session/domain/repositories/session_repository.dart';
 
 class SessionRepositoryImpl with BaseRepository implements SessionRepository {
   /// A client without AuthInterceptor or retry, so refresh can't recurse and a
   /// rotating refresh token is never spent twice.
   final Dio _dio;
+  final FirebaseSessionDataSource _dataSource;
 
-  SessionRepositoryImpl(this._dio);
+  SessionRepositoryImpl(this._dio,this._dataSource);
 
   @override
   Future<Result<AuthSessionEntity>> refresh(String refreshToken) =>
@@ -26,4 +30,14 @@ class SessionRepositoryImpl with BaseRepository implements SessionRepository {
         );
         return AuthSessionModel.fromJson(Json.map(response.data)).toEntity();
       });
+    @override
+  Future<Result<UserEntity?>> restoreSession() {
+    return guard(() async {
+      final user = await _dataSource.getCurrentUser();
+
+      if (user == null) return null;
+
+      return UserModel.fromFirebaseUser(user);
+    });
+  }
 }
