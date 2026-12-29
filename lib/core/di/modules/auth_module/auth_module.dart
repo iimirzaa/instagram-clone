@@ -15,6 +15,7 @@ import 'package:template/features/auth/session/data/repositories/session_reposit
 import 'package:template/features/auth/session/domain/repositories/auth_repository.dart';
 import 'package:template/features/auth/session/domain/repositories/session_repository.dart';
 import 'package:template/features/auth/session/domain/repositories/token_store.dart';
+import 'package:template/features/auth/session/domain/usecases/forget_password_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/google_signin_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
 import 'package:template/features/auth/session/domain/usecases/restore_firebase_session.dart';
@@ -70,12 +71,14 @@ void registerAuthModule() {
   sl.registerLazySingleton<LoginUseCase>(
    ()=>LoginUseCase(sl())
   );
-
+   sl.registerLazySingleton<ForgetPasswordUsecase>(
+    ()=>ForgetPasswordUsecase(sl())
+  );
   sl.registerLazySingleton<AuthBloc>(
-    ()=>AuthBloc(signUpUseCase: sl<SignUpUseCase>(),loginUseCase: sl<LoginUseCase>(),googleSignIn: sl<SignInWithGoogle>()),
+    ()=>AuthBloc(signUpUseCase: sl<SignUpUseCase>(),loginUseCase: sl<LoginUseCase>(),googleSignIn: sl<SignInWithGoogle>(),forgetPassword: sl<ForgetPasswordUsecase>()),
     dispose: (bloc)=>bloc.close()
   );
-
+ 
   authInterceptorFactory = (dio) =>
       AuthInterceptor(dio, sl<TokenStore>(), sl<SessionRefresher>());
 }

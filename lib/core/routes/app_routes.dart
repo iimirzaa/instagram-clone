@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:template/core/multi_screen_widgets/app_empty_state/app_empty_state.dart';
 import 'package:template/core/multi_screen_widgets/app_scaffold/app_scaffold.dart';
 import 'package:template/core/routes/routes_name.dart';
+import 'package:template/features/auth/session/presentation/screens/forget_password_page.dart';
 import 'package:template/features/auth/session/presentation/screens/login_page.dart';
 import 'package:template/features/auth/session/presentation/screens/signup_page.dart';
 import 'package:template/features/posts/presentation/screen/posts_screen.dart';
@@ -24,6 +25,8 @@ abstract final class AppRoutes {
         return _page(const LoginPage(),settings);
       case RoutesName.signup:
       return _page(const SingupPage(),settings);
+      case RoutesName.foregt:
+      return _page(const ForgetPasswordPage(),settings);
       case RoutesName.widgetShowcase:
         return _page(const WidgetShowcaseScreen(), settings);
       default:

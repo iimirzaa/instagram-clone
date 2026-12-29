@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:template/core/utils/validators.dart';
+import 'package:template/features/auth/session/domain/usecases/forget_password_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/google_signin_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
 
@@ -13,11 +14,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignUpUseCase signUpUseCase;
   final LoginUseCase loginUseCase;
   final SignInWithGoogle googleSignIn;
+  final ForgetPasswordUsecase forgetPassword;
 
   AuthBloc({
     required this.signUpUseCase,
     required this.loginUseCase,
     required this.googleSignIn,
+    required this.forgetPassword,
   }) : super(AuthState()) {
     on<SignupUsernameChanged>(_onUsernameChanged);
     on<EmailChanged>(_onEmailChanged);
@@ -29,6 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthResetRequested>(_onReset);
     on<LoginSubmitted>(_onLoginSubmitted);
     on<GoogleSignInRequested>(_onGoogleSignIn);
+    on<ForgetPasswordRequested>(_onForgetPassword);
   }
 
   // Username changed
@@ -232,7 +236,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> _onGoogleSignIn(
     GoogleSignInRequested event,
     Emitter<AuthState> emit,
-  ) async{
+  ) async {
     emit(state.copyWith(status: AuthStatus.loading, message: null));
     final result = await googleSignIn();
 
@@ -251,6 +255,34 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           state.copyWith(status: AuthStatus.failure, message: failure.message),
         );
       },
+    );
+  }
+
+  Future<void> _onForgetPassword(
+    ForgetPasswordRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final emailError= Validators.email()(state.email);
+    if (emailError != null) {
+      return;
+    }
+    emit(state.copyWith(emailError: emailError));
+    // Show loading
+    emit(state.copyWith(status: AuthStatus.loading, message: null));
+    final result= await forgetPassword(email: state.email);
+    result.fold(
+    (success) {
+      emit(state.copyWith(
+        status: AuthStatus.success,
+        message: 'Password reset link sent to your email.',
+      ));
+    },
+    (failure) {
+      emit(state.copyWith(
+        status: AuthStatus.failure,
+        message: failure.message,
+      ));
+    }
     );
 
   }

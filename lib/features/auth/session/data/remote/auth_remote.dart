@@ -127,6 +127,12 @@ class AuthRemoteDataSource {
     }
     return user;
   }
+  Future <void> forgetPassword(String email)async{
+
+  await FirebaseAuth.instance.sendPasswordResetEmail(
+      email: email,
+    );
+  }
   Future<void> signOut()async{
     return await _auth.signOut();
   }
