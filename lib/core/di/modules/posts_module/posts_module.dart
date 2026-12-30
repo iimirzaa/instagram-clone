@@ -11,12 +11,17 @@ import 'package:template/features/posts/presentation/bloc/posts_bloc.dart';
 
 void registerPostsModule() {
   // --- REAL API ---
-  sl.registerLazySingleton<PostsRepository>(
-    () => PostsRepositoryImpl(standardClient),
-  );
+  // Currently disabled so the feed reads local dummy data from assets/data/posts.json
+  // without hitting Dio or ConnectivityInterceptor (which rejects with NoConnectionFailure
+  // when offline or when DNS reachability checks fail). To re-enable the backend API,
+  // uncomment this block and comment out the DUMMY API block below.
+  // sl.registerLazySingleton<PostsRepository>(
+  //   () => PostsRepositoryImpl(standardClient),
+  // );
 
-  // --- DUMMY API (uncomment this, comment the REAL block above) ---
-  // sl.registerLazySingleton<PostsRepository>(() => PostsDummyRepositoryImpl());
+  // --- DUMMY API ---
+  // Active implementation: loads bundled posts from assets/data/posts.json via PostsDummyRepositoryImpl.
+  sl.registerLazySingleton<PostsRepository>(() => PostsDummyRepositoryImpl());
 
   sl.registerLazySingleton<GetPostsUseCase>(() => GetPostsUseCase(sl()));
 
