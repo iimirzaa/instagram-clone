@@ -24,8 +24,8 @@ abstract final class AppRoutes {
       case RoutesName.login:
         return _page(const LoginPage(),settings);
       case RoutesName.signup:
-      return _page(const SingupPage(),settings);
-      case RoutesName.foregt:
+      return _page(const SignupPage(),settings);
+      case RoutesName.forget:
       return _page(const ForgetPasswordPage(),settings);
       case RoutesName.widgetShowcase:
         return _page(const WidgetShowcaseScreen(), settings);

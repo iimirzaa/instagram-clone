@@ -46,9 +46,8 @@ class AuthRepositoryImpl with BaseRepository implements AuthRepository {
       return _remote.forgetPassword(email);
   });
   @override
-   Future<void> signOut()=>guard(()async{
+  Future<Result<void>> signOut() => guard(() async {
     await _remote.signOut();
     await GoogleSignIn.instance.signOut();
-  }
-   );
+  });
 }

@@ -7,7 +7,6 @@ import 'package:template/core/multi_screen_widgets/app_snack_bar/app_snack_bar.d
 import 'package:template/core/multi_screen_widgets/app_woodmark/app_woodmark.dart';
 import 'package:template/core/routes/app_navigator.dart';
 import 'package:template/core/routes/routes_name.dart';
-import 'package:template/core/theme/app_dimens.dart';
 import 'package:template/core/theme/theme_x.dart';
 import 'package:template/features/auth/session/presentation/bloc/auth_bloc.dart';
 
@@ -50,9 +49,9 @@ class _LoginPageState extends State<LoginPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AppWoodMark(),
-              SizedBox(height: AppDimens.design.sm),
+              SizedBox(height: context.dimens.sm),
               Text("Email", style: context.text.bodyMedium),
-              SizedBox(height: AppDimens.design.xs),
+              SizedBox(height: context.dimens.xs),
 
               AppFormField(
                 hint: "Enter email",
@@ -63,9 +62,9 @@ class _LoginPageState extends State<LoginPage> {
                 },
               ),
 
-              SizedBox(height: AppDimens.design.xs),
+              SizedBox(height: context.dimens.xs),
               Text("Password", style: context.text.bodyMedium),
-              SizedBox(height: AppDimens.design.xs),
+              SizedBox(height: context.dimens.xs),
               AppFormField(
                 hint: "Enter Passsword",
                 keyboardType: TextInputType.visiblePassword,
@@ -75,13 +74,13 @@ class _LoginPageState extends State<LoginPage> {
                   context.read<AuthBloc>().add(LoginPasswordChanged(value)),
                 },
               ),
-              SizedBox(height: AppDimens.design.sm),
+              SizedBox(height: context.dimens.sm),
 
               Align(
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
                   onTap: (){
-                    AppNavigator.push(RoutesName.foregt);
+                    AppNavigator.push(RoutesName.forget);
                   },
                   child: Text(
                     "Forget Password?",
@@ -93,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
 
-              SizedBox(height: AppDimens.design.sm),
+              SizedBox(height: context.dimens.sm),
               AppPrimaryButton(
                 label: "Login",
                 isLoading: state.status == AuthStatus.loading,
@@ -102,7 +101,7 @@ class _LoginPageState extends State<LoginPage> {
                   context.read<AuthBloc>().add(LoginSubmitted());
                 },
               ),
-              SizedBox(height: AppDimens.design.md),
+              SizedBox(height: context.dimens.md),
               Center(
                 child: GestureDetector(
                   onTap: () {
@@ -126,11 +125,11 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
               ),
-              SizedBox(height: AppDimens.design.lg),
+              SizedBox(height: context.dimens.lg),
 
               Center(child: Text("OR", style: context.text.bodySmall)),
 
-              SizedBox(height: AppDimens.design.md),
+              SizedBox(height: context.dimens.md),
 
               AppPrimaryButton(
                 label: "Continue with Google",

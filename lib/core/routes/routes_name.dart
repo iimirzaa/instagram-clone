@@ -6,5 +6,5 @@ abstract final class RoutesName {
   static const widgetShowcase = '/widget-showcase';
   static const login='/login';
   static const signup='/signup';
-  static const foregt="/forget";
+  static const forget = '/forget';
 }

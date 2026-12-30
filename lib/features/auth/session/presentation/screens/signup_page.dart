@@ -8,12 +8,11 @@ import 'package:template/core/multi_screen_widgets/app_snack_bar/app_snack_bar.d
 import 'package:template/core/multi_screen_widgets/app_woodmark/app_woodmark.dart';
 import 'package:template/core/routes/app_navigator.dart';
 import 'package:template/core/routes/routes_name.dart';
-import 'package:template/core/theme/app_dimens.dart';
 import 'package:template/core/theme/theme_x.dart';
 import 'package:template/features/auth/session/presentation/bloc/auth_bloc.dart';
 
-class SingupPage extends StatelessWidget {
-  const SingupPage({super.key});
+class SignupPage extends StatelessWidget {
+  const SignupPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,11 +39,11 @@ class SingupPage extends StatelessWidget {
               children: [
                 const AppWoodMark(),
 
-                SizedBox(height: AppDimens.design.sm),
+                SizedBox(height: context.dimens.sm),
 
                 // Username
                 Text("Username", style: context.text.bodyMedium),
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 AppFormField(
                   hint: "Enter username",
@@ -56,11 +55,11 @@ class SingupPage extends StatelessWidget {
                   },
                 ),
 
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 // Email
                 Text("Email", style: context.text.bodyMedium),
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 AppFormField(
                   hint: "Enter email",
@@ -73,11 +72,11 @@ class SingupPage extends StatelessWidget {
                   },
                 ),
 
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 // Password
                 Text("Password", style: context.text.bodyMedium),
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 AppFormField(
                   hint: "Enter Password",
@@ -90,11 +89,11 @@ class SingupPage extends StatelessWidget {
                   },
                 ),
 
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 // Confirm Password
                 Text("Confirm Password", style: context.text.bodyMedium),
-                SizedBox(height: AppDimens.design.xs),
+                SizedBox(height: context.dimens.xs),
 
                 AppFormField(
                   hint: "Enter confirm password",
@@ -107,7 +106,7 @@ class SingupPage extends StatelessWidget {
                   },
                 ),
 
-                SizedBox(height: AppDimens.design.md),
+                SizedBox(height: context.dimens.md),
 
                 // Signup Button
                 AppPrimaryButton(
@@ -122,7 +121,7 @@ class SingupPage extends StatelessWidget {
                   },
                 ),
 
-                SizedBox(height: AppDimens.design.md),
+                SizedBox(height: context.dimens.md),
 
                 // Navigate to Login
                 Center(

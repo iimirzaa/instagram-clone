@@ -25,9 +25,8 @@ class _SessionExpiryListenerState extends State<SessionExpiryListener> {
     super.initState();
     _subscription = sl<AuthEventBus>().stream.listen((event) {
       switch (event) {
-        // TODO(new_project_creation): point at the sign-in route once it exists.
         case AuthEvent.sessionExpired:
-          AppNavigator.resetTo(RoutesName.splash);
+          AppNavigator.resetTo(RoutesName.login);
       }
     });
   }

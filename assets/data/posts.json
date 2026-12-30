@@ -1,0 +1,94 @@
+
+[
+  {
+    "id": 1,
+    "seedId": "post_001",
+    "userId": "USER_UID_1",
+    "username": "mirza",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=12",
+    "imageUrl": "https://picsum.photos/id/1011/600/600",
+    "caption": "Sometimes all you need is a little escape from the city. 🌿",
+    "location": "Hunza Valley, Pakistan",
+    "likesCount": 1240,
+    "commentsCount": 86,
+    "createdAt": "2026-12-29T10:00:00Z"
+  },
+  {
+    "id": 2,
+    "seedId": "post_002",
+    "userId": "USER_UID_2",
+    "username": "ali_khan",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=11",
+    "imageUrl": "https://picsum.photos/id/1015/600/600",
+    "caption": "Collecting moments, not things. 🏔️",
+    "location": "Naran, Pakistan",
+    "likesCount": 856,
+    "commentsCount": 42,
+    "createdAt": "2026-12-29T08:30:00Z"
+  },
+  {
+    "id": 3,
+    "seedId": "post_003",
+    "userId": "USER_UID_3",
+    "username": "sara_ahmed",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=47",
+    "imageUrl": "https://picsum.photos/id/1060/600/600",
+    "caption": "A little sunshine makes everything better. ☀️",
+    "location": "Lahore, Pakistan",
+    "likesCount": 2340,
+    "commentsCount": 124,
+    "createdAt": "2026-12-28T16:15:00Z"
+  },
+  {
+    "id": 4,
+    "seedId": "post_004",
+    "userId": "USER_UID_4",
+    "username": "hamza.dev",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=13",
+    "imageUrl": "https://picsum.photos/id/180/600/600",
+    "caption": "Building something meaningful, one line of code at a time. 💻",
+    "location": "Islamabad, Pakistan",
+    "likesCount": 532,
+    "commentsCount": 38,
+    "createdAt": "2026-12-28T12:00:00Z"
+  },
+  {
+    "id": 5,
+    "seedId": "post_005",
+    "userId": "USER_UID_5",
+    "username": "ayesha",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=44",
+    "imageUrl": "https://picsum.photos/id/292/600/600",
+    "caption": "Good food, good mood, and great company. 🍕",
+    "location": "Karachi, Pakistan",
+    "likesCount": 1789,
+    "commentsCount": 96,
+    "createdAt": "2026-12-27T19:45:00Z"
+  },
+  {
+    "id": 6,
+    "seedId": "post_006",
+    "userId": "USER_UID_6",
+    "username": "usman_travels",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=14",
+    "imageUrl": "https://picsum.photos/id/1036/600/600",
+    "caption": "Lost somewhere between mountains and dreams. 🌄",
+    "location": "Skardu, Pakistan",
+    "likesCount": 3100,
+    "commentsCount": 210,
+    "createdAt": "2026-12-27T07:20:00Z"
+  },
+  {
+    "id": 7,
+    "seedId": "post_007",
+    "userId": "USER_UID_1",
+    "username": "mirza",
+    "profileImageUrl": "https://i.pravatar.cc/150?img=12",
+    "imageUrl": "https://picsum.photos/id/1043/600/600",
+    "caption": "Ending the day with a beautiful view. ✨",
+    "location": "Murree, Pakistan",
+    "likesCount": 945,
+    "commentsCount": 57,
+    "createdAt": "2026-12-26T17:10:00Z"
+  }
+]

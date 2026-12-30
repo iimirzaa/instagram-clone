@@ -3,7 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:template/core/utils/validators.dart';
 import 'package:template/features/auth/session/domain/usecases/forget_password_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/google_signin_usecase.dart';
-import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
+import 'package:template/features/auth/session/domain/usecases/login_usecase.dart';
 
 import 'package:template/features/auth/session/domain/usecases/signup_usecase.dart';
 
@@ -169,6 +169,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     result.fold(
       // SUCCESS
       (data) {
+        
         emit(
           state.copyWith(
             status: AuthStatus.success,
@@ -218,6 +219,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // Handle result
     result.fold(
       (user) {
+        
         emit(
           state.copyWith(
             status: AuthStatus.success,
@@ -262,11 +264,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     ForgetPasswordRequested event,
     Emitter<AuthState> emit,
   ) async {
-    final emailError= Validators.email()(state.email);
+    final emailError = Validators.email()(state.email);
+    emit(state.copyWith(emailError: emailError));
     if (emailError != null) {
       return;
     }
-    emit(state.copyWith(emailError: emailError));
     // Show loading
     emit(state.copyWith(status: AuthStatus.loading, message: null));
     final result= await forgetPassword(email: state.email);

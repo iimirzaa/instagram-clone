@@ -17,7 +17,7 @@ import 'package:template/features/auth/session/domain/repositories/session_repos
 import 'package:template/features/auth/session/domain/repositories/token_store.dart';
 import 'package:template/features/auth/session/domain/usecases/forget_password_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/google_signin_usecase.dart';
-import 'package:template/features/auth/session/domain/usecases/login_usecase.dart.dart';
+import 'package:template/features/auth/session/domain/usecases/login_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/restore_firebase_session.dart';
 import 'package:template/features/auth/session/domain/usecases/restore_session_usecase.dart';
 import 'package:template/features/auth/session/domain/usecases/save_session_usecase.dart';

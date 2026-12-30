@@ -13,5 +13,5 @@ abstract class AuthRepository {
   });
   Future <Result<UserEntity>> signInWithGoogle();
   Future <Result<void>> forgetPassword({required String email});
-  Future<void> signOut();
+  Future<Result<void>> signOut();
 }

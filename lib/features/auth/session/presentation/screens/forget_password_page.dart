@@ -7,7 +7,7 @@ import 'package:template/core/multi_screen_widgets/app_snack_bar/app_snack_bar.d
 import 'package:template/core/multi_screen_widgets/app_woodmark/app_woodmark.dart';
 import 'package:template/core/routes/app_navigator.dart';
 import 'package:template/core/routes/routes_name.dart';
-import 'package:template/core/theme/app_dimens.dart';
+import 'package:template/core/theme/theme_x.dart';
 import 'package:template/features/auth/session/presentation/bloc/auth_bloc.dart';
 
 class ForgetPasswordPage extends StatelessWidget {
@@ -43,11 +43,11 @@ class ForgetPasswordPage extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AppWoodMark(),
-              SizedBox(height: AppDimens.design.md),
+              SizedBox(height: context.dimens.md),
               Text(
                 "Enter your registered email address below. We'll send you a password reset link to help you regain access to your account.",
               ),
-              SizedBox(height: AppDimens.design.xs),
+              SizedBox(height: context.dimens.xs),
               AppFormField(
                 hint: "Enter your email",
                 errorText: state.emailError,
@@ -56,7 +56,7 @@ class ForgetPasswordPage extends StatelessWidget {
                   context.read<AuthBloc>().add(EmailChanged(value));
                 },
               ),
-              SizedBox(height: AppDimens.design.md),
+              SizedBox(height: context.dimens.md),
               AppPrimaryButton(
                 label: "Send link",
                 isLoading: state.status == AuthStatus.loading,

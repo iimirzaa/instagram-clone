@@ -18,10 +18,10 @@ abstract final class ErrorMapper {
   static Failure from(Object error, [StackTrace? stackTrace]) {
     if (error is Failure) return error;
     if (error is DioException) return _fromDio(error, stackTrace);
-    if (error is FirebaseException) return mapFirebaseError(error, stackTrace);
     if (error is FirebaseAuthException) {
       return mapFirebaseAuthError(error, stackTrace);
     }
+    if (error is FirebaseException) return mapFirebaseError(error, stackTrace);
     if (error is SocketException) {
       return NetworkFailure(cause: error, stackTrace: stackTrace);
     }
