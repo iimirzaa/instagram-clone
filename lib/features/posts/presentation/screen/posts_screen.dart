@@ -90,7 +90,7 @@ class _PostsList extends StatelessWidget {
         await bloc.stream.firstWhere((s) => s.status != PostsStatus.loading);
       },
       child: ListView.separated(
-        padding: EdgeInsets.all(dimens.screenPadding),
+        padding: EdgeInsets.symmetric(vertical: dimens.screenPadding),
         itemCount: state.posts.length,
         separatorBuilder: (_, _) => SizedBox(height: dimens.sm),
         itemBuilder: (_, index) => PostCard(post: state.posts[index]),
